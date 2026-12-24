@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="referrer" content="no-referrer">
+<title>Duo · Conversa</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080f15;color:#eff6fa;font:16px system-ui,sans-serif;color-scheme:dark;display:grid;place-items:center;height:100dvh}
+main{background:radial-gradient(ellipse at 95% 25%,#112b31,transparent 64%),#101a23;width:min(100%,780px);height:min(100dvh,930px);display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:820px){main{height:min(94dvh,930px);border:1px solid #243641;border-radius:26px;box-shadow:0 24px 80px #0006}}
+header,form,nav,label{display:flex;align-items:center;gap:10px}
+header,footer{padding:16px 5%;background:#14212b;border-bottom:1px solid #24343f}
+header b{font-size:17px}small{display:block;color:#9bb1be;font-size:12px;margin-top:3px}
+#avatar,#send{display:grid;place-items:center;border-radius:50%;width:44px;height:44px;background:linear-gradient(140deg,#ffd4a8,#e8979d);font-weight:700;color:#47253b;flex:none}
+button,select,input{border:0;font:inherit;color:inherit;background:none;min-width:0}
+button{cursor:pointer;padding:9px;border-radius:15px;display:grid;place-items:center}button:hover{filter:brightness(1.17);background-color:#ffffff0b}
+svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#brand{margin-left:auto;color:#73e6cc;font-size:22px;letter-spacing:-1px;display:flex;align-items:center;gap:6px}
+#brand svg{width:31px;height:31px}
+section{overflow:auto;flex:1;padding:16px 5%;scrollbar-width:thin}
+#feed{min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:14px}
+#day{align-self:center;color:#98afbd;font-size:12px;padding:4px 12px;background:#1c2b36;border-radius:20px}
+.msg{max-width:84%;text-align:left;background:#243541;display:block;border-radius:18px 18px 18px 4px;padding:11px 14px 8px;line-height:1.45;overflow-wrap:anywhere;position:relative;white-space:pre-wrap}
+.msg:hover{background-color:#304452}.mine,.mine:hover{background:#97ebd5;color:#082e2b;align-self:flex-end;border-radius:18px 18px 4px 18px}
+time{float:right;font-size:11px;margin:7px 0 0 14px;opacity:.68}
+em{position:absolute;bottom:-14px;left:10px;background:#304553;border:2px solid #101a23;border-radius:20px;padding:1px 7px;font:14px system-ui}
+.art,img{display:block;width:min(310px,58vw);height:auto;max-height:32dvh;object-fit:cover;border-radius:13px;margin:0 0 8px;stroke:none}
+footer{border-top:1px solid #24343f;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+label{flex:1;min-width:0;background:#22323f;border-radius:25px;padding:3px 7px;gap:4px;color:#b2c7d1}
+input{flex:1;width:100%;outline:none;color:white}label:focus-within{box-shadow:0 0 0 1px #72cfbf}
+#send{background:#76e1c8;color:#0f3833}
+nav{justify-content:center;font-size:12px;color:#abc0cc;margin-top:8px;gap:4px;flex-wrap:wrap}nav button{color:#88e9d3;padding:5px}
+dialog{border:1px solid #354757;background:#192934;color:inherit;border-radius:24px;padding:24px;width:min(92%,380px)}dialog::backdrop{background:#030912bb}dialog button,select{background:#2a404e;width:100%;padding:12px;margin-top:10px;border-radius:14px}h2{margin:0;font-size:21px}p{color:#c3d2dc;font-size:14px;line-height:1.6}#choices{display:flex;flex-wrap:wrap;justify-content:center}#choices button{width:23%;font-size:22px;margin:3px}#remove{color:#ffb0ae}[hidden]{display:none!important}
+</style>
+<main>
+<header><div id="avatar">L</div><div><b id="person">Luna</b><small id="status">Perfil de teste</small></div>
+<b id="brand"><svg viewBox="0 0 32 32"><circle cx="11" cy="16" r="9" stroke-width="3"/><circle cx="21" cy="16" r="9" stroke-width="3"/></svg>Duo</b>
+<button id="settings" aria-label="Configurações"><svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/></svg></button></header>
+<section><div id="feed" role="log"></div></section>
+<footer><form><label>
+<button type="button" id="emoji" aria-label="Emojis"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 10h.1M15 10h.1M8 14q4 5 8 0"/></svg></button>
+<input id="draft" autocomplete="off" placeholder="Mensagem" maxlength="2000" aria-label="Mensagem">
+<button type="button" id="attach" aria-label="Enviar imagem"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 5-6 4 5"/></svg></button></label>
+<button id="send" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="m3 4 18 8-18 8 3-8zm3 8h15"/></svg></button></form>
+<input type="file" id="file" hidden accept="image/jpeg,image/png,image/webp">
+<nav><span id="mode"></span><button id="swap">⇄ Trocar perfil</button></nav></footer></main>
+<dialog id="options"><h2>Configurações</h2><p>Use apenas dados fictícios. Este protótipo não tem criptografia de ponta a ponta. Toque numa mensagem para reagir ou apagar um envio seu.</p>
+Novas mensagens desaparecem em
+<select id="ttl" aria-label="Duração"><option value="0">Fim da sessão</option><option value="30">30 segundos</option><option value="3600">1 hora</option><option value="86400">24 horas</option></select>
+<p id="note"></p><button onclick="this.parentNode.close()">Concluir</button></dialog>
+<dialog id="picker"><div id="choices"></div><button id="remove">Apagar mensagem</button><button onclick="this.parentNode.close()">Cancelar</button></dialog>
+<template id="sun"><svg class="art" viewBox="0 0 320 172" role="img" aria-label="Ilustração de um pôr do sol no mar">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#4e4380"/><stop offset=".55" stop-color="#ed8597"/><stop offset="1" stop-color="#ffd38a"/></linearGradient><linearGradient id="ocean" x2="0" y2="1"><stop stop-color="#c37897"/><stop offset="1" stop-color="#27284f"/></linearGradient></defs>
+<rect width="320" height="112" fill="url(#sky)"/><circle cx="199" cy="92" r="27" fill="#ffe5a2"/><path fill="#82517b" d="M0 62L53 80 80 78 155 110H0M320 83L289 89 249 108H320"/><rect y="107" width="320" height="65" fill="url(#ocean)"/>
+<path stroke="#ffce9b" d="M173 109h53m-45 5h38m-50 4h33m4 1h23m-42 5h25m-41 6h28m6 1h14m-33 6h17m-12 7h12"/>
+<path fill="#382c55" d="M0 78L32 83 68 105 116 114H0M320 98L299 99 271 112H320"/><path fill="#191d39" d="M0 125Q60 128 142 172H0M320 123L252 151 217 172H320"/>
+<path stroke="#382c55" d="M80 45q6-2 9 4 2-6 8-6m8-10q4 0 6 3 2-4 6-4"/></svg></template>
+<script>
+const $=s=>document.querySelector(s), names=['Caio','Luna'], token=location.hash.slice(1), live=!!token && location.protocol.startsWith('http')
+let me=0, rows=[], selected, busy=false, version=-1
+if(live) history.replaceState(null,'',location.pathname)
+else rows=['Viu o céu hoje?','Ainda não. Me mostra?','Olha isso 🌅','Que lindo! Amanhã a gente vê juntos?','Combinado. No nosso lugar?','Te encontro lá às seis 💛'].map((text,i)=>({id:i,from:1-i%2,text,art:i===2,at:Date.now()-(8-i)*60000,react:i===2?['❤️','']:[]}))
+function render(bottom=false){
+ const feed=$('#feed'), box=$('section'), pos=box.scrollTop, stick=box.scrollHeight-pos-box.clientHeight<70
+ $('#person').textContent=names[1-me]
+ $('#avatar').textContent=names[1-me][0]
+ $('#mode').textContent=(live?'Sem criptografia ponta a ponta':'Demo local')+' · Você é '+names[me]
+ $('#swap').hidden=live
+ feed.replaceChildren()
+ let day=''
+ for(const m of rows){
+ const date=new Date(m.at), key=date.toLocaleDateString('pt-BR')
+ if(day!==key){day=key;const d=document.createElement('div');d.id='day';d.textContent=key===new Date().toLocaleDateString('pt-BR')?'Hoje':key;feed.append(d)}
+ const b=document.createElement('button');b.className='msg'+(m.from===me?' mine':'')
+ if(m.art)b.append($('#sun').content.cloneNode(true))
+ if(m.image){const img=new Image();img.alt='Imagem enviada';img.src=m.image;img.onload=()=>{if(bottom||stick)box.scrollTop=box.scrollHeight};b.append(img)}
+ b.append(m.text||'')
+ const t=document.createElement('time');t.textContent=(m.until?'◷ ':'')+date.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});b.append(t)
+ if(m.react.join('')){let e=document.createElement('em');e.textContent=m.react.join('');b.append(e);b.style.marginBottom='10px'}
+ b.onclick=()=>pick(m);feed.append(b)
+ }
+ if(!rows.length)feed.textContent='Envie a primeira mensagem de teste.'
+ box.scrollTop=bottom||stick?box.scrollHeight:pos
+}
+async function action(op,data={}){
+ if(live){
+ try{
+ const res=await fetch('/api',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({op,version,...data})})
+ if(!res.ok)throw Error()
+ const state=await res.json()
+ $('#status').textContent='Servidor conectado'
+ if(state.version>version&&state.rows){me=state.me;version=state.version;rows=state.rows;render(op==='send')}
+ return true
+ }catch{$('#status').textContent='Falha de conexão ou acesso';if(op!=='sync')alert('Ação não confirmada. Confira a conexão.');return false}
+ }
+ if(op==='send')rows.push({...data,from:me,at:Date.now(),until:data.ttl?Date.now()+data.ttl*1000:0,id:Date.now(),react:[]})
+ if(op==='remove')rows=rows.filter(m=>m.id!==data.id)
+ if(op==='react'){const m=rows.find(m=>m.id===data.id);if(m)m.react[me]=m.react[me]===data.value?'':data.value}
+ render(op==='send');return true
+}
+function pick(m){
+ selected=m;$('#remove').hidden=!m||m.from!==me;$('#picker').showModal()
+}
+for(const value of ['❤️','😍','😂','👍','🥰','🌙','😘','😊']){
+ const b=document.createElement('button');b.textContent=value;b.onclick=()=>{
+ $('#picker').close()
+ if(selected)action('react',{id:selected.id,value})
+ else{const input=$('#draft');input.setRangeText(value,input.selectionStart,input.selectionEnd,'end');input.focus()}
+ };$('#choices').append(b)
+}
+$('#remove').onclick=()=>{$('#picker').close();action('remove',{id:selected.id})}
+$('#emoji').onclick=()=>pick(null)
+$('#settings').onclick=()=>$('#options').showModal()
+$('#note').textContent=live?'O servidor pode ler o conteúdo. Reiniciá-lo encerra a sessão e apaga o histórico.':'Os dois perfis usam a mesma tela. Recarregar a página reinicia a demonstração.'
+$('#swap').onclick=()=>{me=1-me;$('#draft').value='';render(true)}
+async function send(image){
+ const input=$('#draft'),text=input.value.trim()
+ if(busy||(!image&&!text))return
+ busy=true;input.disabled=true
+ if(await action('send',{text,image,ttl:Number($('#ttl').value)}))input.value=''
+ busy=false;input.disabled=false;input.focus()
+}
+$('form').onsubmit=e=>{e.preventDefault();send()}
+$('#attach').onclick=()=>$('#file').click()
+$('#file').onchange=async e=>{
+ const file=e.target.files[0];e.target.value=''
+ if(!file)return
+ try{
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>10000000)throw Error()
+ const img=await createImageBitmap(file),c=document.createElement('canvas'),k=Math.min(1,800/Math.max(img.width,img.height))
+ c.width=Math.max(1,img.width*k);c.height=Math.max(1,img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close()
+ if(confirm('Enviar esta imagem de teste?'))send(c.toDataURL('image/jpeg',.75))
+ }catch{alert('Escolha uma imagem JPG, PNG ou WebP de até 10 MB.')}
+}
+if(live){$('#status').textContent='Conectando…';$('#swap').hidden=true;async function sync(){await action('sync');setTimeout(sync,1200)}sync()}
+else{render(true);setInterval(()=>{const n=rows.length;rows=rows.filter(m=>!m.until||m.until>Date.now());if(n!==rows.length)render()},500)}
+</script></html>
