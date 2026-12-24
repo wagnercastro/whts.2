@@ -4,7 +4,7 @@ Protótipo em português para duas identidades fictícias. Use apenas dados de t
 
 ## Teste em uma tela
 
-Abra Duo.html no navegador. Digite e envie, depois toque em **Trocar perfil** para responder. Toque no balão para reagir ou apagar sua mensagem. Em Configurações, escolha uma duração para novos envios. Recarregar restaura os exemplos.
+Abra Duo.html no navegador. Use o código público de teste **123456**. O cadeado, a saída da página e a troca de aba reativam a tela de código. É apenas uma simulação visual, sem autenticação ou proteção dos dados. Digite e envie, depois toque em **Trocar perfil** para responder. Pressione o balão para reagir, responder com uma citação em texto, copiar o texto ou apagar. Uma mensagem recebida fica oculta somente no perfil local até recarregar. Uma resposta guarda sua própria cópia do trecho citado. Em Configurações, escolha uma duração para novos envios. Recarregar restaura os exemplos.
 
 ## Teste com duas sessões
 
